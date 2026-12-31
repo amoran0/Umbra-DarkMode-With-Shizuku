@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Forzar oscuro</string>
+    <string name="tile_needs_shizuku">Necesita Shizuku</string>
+
+    <string name="master_title">Forzar modo oscuro</string>
+    <string name="master_on">Las apps sin tema oscuro se oscurecen</string>
+    <string name="master_off">Las apps mantienen sus colores</string>
+
+    <string name="setup_install_title">Instala Shizuku</string>
+    <string name="setup_install_body">Umbra cambia un ajuste del sistema, y Shizuku le da permiso para hacerlo sin root.</string>
+    <string name="setup_install_action">Obtener Shizuku</string>
+    <string name="setup_start_title">Inicia Shizuku</string>
+    <string name="setup_start_body">Shizuku está instalado, pero no en marcha. Hay que iniciarlo de nuevo cada vez que se reinicia el móvil.</string>
+    <string name="setup_start_action">Abrir Shizuku</string>
+    <string name="setup_allow_title">Permite Umbra en Shizuku</string>
+    <string name="setup_allow_body">Umbra necesita tu permiso para usar Shizuku.</string>
+    <string name="setup_allow_action">Permitir</string>
+    <string name="setup_connecting">Conectando con Shizuku…</string>
+    <string name="night_title">El móvil está en modo claro</string>
+    <string name="night_body">Las apps solo se pueden oscurecer con el tema oscuro del sistema activado.</string>
+    <string name="night_action">Activar tema oscuro</string>
+
+    <string name="filter_none">Sin tema oscuro</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_changed">Cambiadas</string>
+    <string name="search">Buscar apps</string>
+    <string name="clear">Borrar</string>
+    <string name="scanning">Revisando tus apps…</string>
+    <string name="empty_none">Todas las apps tienen su propio tema oscuro.</string>
+    <string name="empty_changed">No has cambiado ninguna app. Toca una para elegir cómo se comporta.</string>
+    <string name="empty_search">Ninguna app coincide con la búsqueda.</string>
+
+    <string name="status_none">Sin tema oscuro</string>
+    <string name="status_own">Tiene su propio tema oscuro</string>
+    <string name="status_unknown">No se pudo comprobar su tema</string>
+    <string name="status_darkened">Oscurecida</string>
+    <string name="status_always">Siempre oscurecida</string>
+    <string name="status_never">Sin cambios</string>
+
+    <string name="mode_auto">Automático</string>
+    <string name="mode_auto_body">Oscurecerla solo si no tiene tema oscuro</string>
+    <string name="mode_always">Siempre</string>
+    <string name="mode_always_body">Oscurecerla aunque la app no lo permita</string>
+    <string name="mode_never">Nunca</string>
+    <string name="mode_never_body">Mantener los colores de la app</string>
+    <string name="open">Abrir</string>
+    <string name="restart">Reiniciar app</string>
+    <string name="legacy_note">En esta versión de Android, una app que ya está abierta cambia al reiniciarla.</string>
+    <string name="error">No ha funcionado: %1$s</string>
+    <string name="mode_invert">Invertir colores</string>
+    <string name="mode_invert_body">Invertir la pantalla mientras está abierta. Para apps que bloquean el modo oscuro. Las fotos parecen negativos</string>
+    <string name="status_inverted">Colores invertidos</string>
+    <string name="mode_own">Sus colores</string>
+    <string name="master_on_invert">Las apps que elijas se abren con los colores invertidos</string>
+    <string name="status_refuses">Bloquea el modo oscuro. Puedes invertirla</string>
+    <string name="refuses_note">Esta app le pide a Android que no la oscurezca, y esta versión de Android lo respeta. Invertir colores sí funciona.</string>
+    <string name="mode_layer">Capa oscura</string>
+    <string name="mode_layer_body">Umbra dibuja la app en oscuro. Para apps que siguen claras. Las fotos conservan sus colores</string>
+    <string name="status_layer">Oscurecida con una capa</string>
+    <string name="layer_note">Esta app bloquea el modo oscuro, así que Umbra la dibuja en oscuro. Las capturas de pantalla la muestran como era.</string>
+</resources>

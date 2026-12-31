@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Umbra</string>
+    <string name="tile_label">Force dark</string>
+    <string name="tile_needs_shizuku">Needs Shizuku</string>
+
+    <string name="master_title">Force dark mode</string>
+    <string name="master_on">Apps without a dark theme are darkened</string>
+    <string name="master_off">Apps keep their own colours</string>
+
+    <string name="setup_install_title">Install Shizuku</string>
+    <string name="setup_install_body">Umbra changes a system setting, and Shizuku gives it permission to do that without root.</string>
+    <string name="setup_install_action">Get Shizuku</string>
+    <string name="setup_start_title">Start Shizuku</string>
+    <string name="setup_start_body">Shizuku is installed but not running. It has to be started again after each reboot.</string>
+    <string name="setup_start_action">Open Shizuku</string>
+    <string name="setup_allow_title">Allow Umbra in Shizuku</string>
+    <string name="setup_allow_body">Umbra needs your permission to use Shizuku.</string>
+    <string name="setup_allow_action">Allow</string>
+    <string name="setup_connecting">Connecting to Shizuku…</string>
+    <string name="night_title">The phone is in light mode</string>
+    <string name="night_body">Apps can only be darkened while the system dark theme is on.</string>
+    <string name="night_action">Turn on dark theme</string>
+
+    <string name="filter_none">No dark theme</string>
+    <string name="filter_all">All apps</string>
+    <string name="filter_changed">Changed</string>
+    <string name="search">Search apps</string>
+    <string name="clear">Clear</string>
+    <string name="scanning">Checking your apps…</string>
+    <string name="empty_none">Every app here has its own dark theme.</string>
+    <string name="empty_changed">You have not changed any app. Tap one to choose how it behaves.</string>
+    <string name="empty_search">No app matches your search.</string>
+
+    <string name="status_none">No dark theme</string>
+    <string name="status_own">Has its own dark theme</string>
+    <string name="status_unknown">Could not check its theme</string>
+    <string name="status_darkened">Darkened</string>
+    <string name="status_always">Always darkened</string>
+    <string name="status_never">Left alone</string>
+
+    <string name="mode_auto">Automatic</string>
+    <string name="mode_auto_body">Darken it only if it has no dark theme</string>
+    <string name="mode_always">Always</string>
+    <string name="mode_always_body">Darken it even if the app does not allow it</string>
+    <string name="mode_never">Never</string>
+    <string name="mode_never_body">Keep the app\'s own colours</string>
+    <string name="open">Open</string>
+    <string name="restart">Restart app</string>
+    <string name="legacy_note">On this Android version, an app that is already open changes after a restart.</string>
+    <string name="error">That did not work: %1$s</string>
+    <string name="mode_invert">Invert colours</string>
+    <string name="mode_invert_body">Invert the screen while it is open. For apps that block dark mode. Photos look like negatives</string>
+    <string name="status_inverted">Colours inverted</string>
+    <string name="mode_own">Own colours</string>
+    <string name="master_on_invert">The apps you choose open with inverted colours</string>
+    <string name="status_refuses">Blocks dark mode. You can invert it</string>
+    <string name="refuses_note">This app tells Android not to darken it, and this Android version obeys. Invert colours works anyway.</string>
+    <string name="mode_layer">Dark layer</string>
+    <string name="mode_layer_body">Umbra draws the app dark itself. For apps that stay light. Photos keep their colours</string>
+    <string name="status_layer">Darkened with a layer</string>
+    <string name="layer_note">This app blocks dark mode, so Umbra draws it dark itself. Screenshots show it as it was.</string>
+</resources>

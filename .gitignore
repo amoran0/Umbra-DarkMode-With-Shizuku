@@ -1,0 +1,17 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# This computer only
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing keys never belong in a repository
+keystore.properties
+*.jks
+*.keystore
