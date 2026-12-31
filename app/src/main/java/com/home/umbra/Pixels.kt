@@ -103,9 +103,9 @@ class Rows(val width: Int, val height: Int, val pixels: IntArray) {
 }
 
 /** The screen in small: the average of each cell of about [CELL] by [CELL] pixels, with its unevenness in the highest byte. */
-class Cells(val width: Int, val height: Int, val colours: IntArray) {
-    val across = across(width)
-    val down = down(height)
+class Cells(val width: Int, val height: Int, val colours: IntArray, side: Int = CELL) {
+    val across = width / side
+    val down = height / side
 
     fun of(box: Box) = Box(box.left * across / width, box.top * down / height, (box.right * across + width - 1) / width, (box.bottom * down + height - 1) / height)
         .and(Box(0, 0, across, down))

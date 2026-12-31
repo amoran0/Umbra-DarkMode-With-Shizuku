@@ -3,3 +3,4 @@
 -keep class com.home.umbra.DarkService$* { *; }
 -keep class com.home.umbra.IDarkService** { *; }
 -dontwarn android.app.IActivityController**
+-dontwarn android.app.TaskStackListener

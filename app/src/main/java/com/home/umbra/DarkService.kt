@@ -1,12 +1,15 @@
 package com.home.umbra
 
+import android.app.ActivityManager
 import android.app.IActivityController
+import android.app.TaskStackListener
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -177,6 +180,7 @@ class DarkService : IDarkService.Stub() {
         }
 
         private fun prepareFor(pkg: String?): Boolean {
+            calledAt = SystemClock.uptimeMillis()
             val front = rules.forApp(pkg ?: return true)
             val light = learned[pkg]
             val layer = if (front.layer == Layer.CHOSEN || front.layer == Layer.NONE || light == null) front.layer else if (light) Layer.KNOWN else Layer.NONE
@@ -185,7 +189,41 @@ class DarkService : IDarkService.Stub() {
             return true
         }
 
+        /**
+         * The calls above come before an app is seen, but not for one that is opened from the recent apps. For those there are the
+         * changes in the list of tasks, which can be about a moment that has passed. So this looks at what is in front now.
+         */
+        private val tasks = object : TaskStackListener() {
+            override fun onTaskStackChanged() = checkFront()
+            override fun onTaskMovedToFront(task: ActivityManager.RunningTaskInfo?) = checkFront()
+        }
+        private var hearsTasks = false
+        @Volatile private var calledAt = 0L
+        private var check: Future<*>? = null // Only touched by the worker
+
+        private fun checkFront() { if (!worker.isShutdown) runCatching { worker.execute(::compareFront) } }
+
+        private fun compareFront() {
+            check?.cancel(false)
+            val now = runCatching { frontApp() }.onFailure { Log.w("Umbra", "front", it) }.getOrNull() ?: return
+            if (now == front) return
+            val wait = calledAt + OPENING_MS - SystemClock.uptimeMillis()
+            // The app that was announced may not be there yet
+            if (wait > 0) check = worker.schedule(::compareFront, wait, TimeUnit.MILLISECONDS) else prepareFor(now)
+        }
+
+        private fun hearTasks(on: Boolean) {
+            if (hearsTasks == on) return
+            runCatching {
+                Class.forName(if (Build.VERSION.SDK_INT >= 29) "android.app.IActivityTaskManager" else "android.app.IActivityManager")
+                    .getMethod(if (on) "registerTaskStackListener" else "unregisterTaskStackListener", Class.forName("android.app.ITaskStackListener"))
+                    .invoke(taskManager(), tasks)
+                hearsTasks = on
+            }.onFailure { Log.w("Umbra", "tasks", it) }
+        }
+
         private fun darken(pkg: String, wanted: Layer) {
+            front = pkg
             val layer = if (Build.VERSION.SDK_INT < 29 || isNight()) wanted else Layer.NONE // Someone may have it on a schedule
             if (Build.VERSION.SDK_INT >= 31) checkBar(pkg, layer)
             val redraw = if (broken || layer == Layer.NONE) null else redraw
@@ -195,14 +233,13 @@ class DarkService : IDarkService.Stub() {
             }
         }
 
-        private var front: String? = null
+        private var front: String? = null // Only touched by the worker
         private val darkBars = HashSet<String>()
         private val barChecks = ArrayList<Future<*>>()
 
         /** Where the system may have darkened the app, the icons above it can be black on black. That has to be measured. */
         private fun checkBar(pkg: String, layer: Layer) {
             val unsure = layer == Layer.NONE && pkg in rules.unsure && isNight()
-            front = pkg
             lightBar(layer == Layer.START || unsure && pkg in darkBars)
             barChecks.forEach { it.cancel(false) }
             barChecks.clear()
@@ -239,11 +276,14 @@ class DarkService : IDarkService.Stub() {
 
         fun start() {
             register(this)
+            hearTasks(true)
             if (rules.run { chosen.isNotEmpty() || light.isNotEmpty() || watch.isNotEmpty() || start.isNotEmpty() || unsure.isNotEmpty() }) worker.execute { redraw } // Ready before the first app
+            checkFront() // Something may be open already
         }
 
         fun stop() {
             register(null)
+            hearTasks(false)
             lightBar(false)
             worker.execute { barChecks.forEach { it.cancel(false) }; made?.close(); change(false) }
             worker.shutdown()
@@ -267,6 +307,7 @@ class DarkService : IDarkService.Stub() {
         const val KEY_OWN = "own"
 
         private val BAR_CHECKS_MS = longArrayOf(1200, 3000, 7000) // Many apps show a start screen first
+        private const val OPENING_MS = 400L
         private const val PROP_FORCE_DARK = "debug.hwui.force_dark"
         private const val INVERSION = "accessibility_display_inversion_enabled"
         private const val FORCE_INVERT = "accessibility_force_invert_color_enabled"
@@ -276,6 +317,16 @@ class DarkService : IDarkService.Stub() {
         private fun activityManager(): Any =
             if (Build.VERSION.SDK_INT >= 26) Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null)!!
             else Class.forName("android.app.ActivityManagerNative").getMethod("getDefault").invoke(null)!!
+
+        private fun taskManager(): Any = if (Build.VERSION.SDK_INT >= 29) Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!! else activityManager()
+
+        private fun frontApp(): String? {
+            val type = Class.forName(if (Build.VERSION.SDK_INT >= 29) "android.app.IActivityTaskManager" else "android.app.IActivityManager")
+            val get = type.methods.first { it.name == "getTasks" }
+            // How many, and then, depending on the version: flags, a filter, whether to add more, any display
+            val more = get.parameterTypes.drop(1).map<Class<*>, Any> { if (it == Boolean::class.javaPrimitiveType) false else if (Build.VERSION.SDK_INT >= 29) -1 else 0 }
+            return ((get.invoke(taskManager(), 1, *more.toTypedArray()) as List<*>).firstOrNull() as? ActivityManager.RunningTaskInfo)?.topActivity?.packageName
+        }
 
         private fun isNight() = runCatching {
             val now = Class.forName("android.app.IActivityManager").getMethod("getConfiguration").invoke(activityManager()) as Configuration

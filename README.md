@@ -75,6 +75,12 @@ Some apps tell Android not to darken them. For those, Umbra does it on the scree
 
 Each time the service starts, it tries this out in a corner of a few pixels. If the display cannot be copied, if the copy contains Umbra's own result, or if the app below would get no touches, it inverts the colours instead. It does the same if frames stop arriving.
 
+### Photos that the system hides
+
+Some shops, such as Amazon, blend their photos into the white of the page. When Android 17 darkens such a page, the photos and some buttons become nearly black on black. They are still there, in the lowest steps of brightness. While an app that the system darkens is in front, `Mend` looks for them and `Lens` draws them light again. When in doubt, a photo that can be seen comes before a dark page.
+
+This only draws while the page changes. In an app with nothing to bring back, Umbra takes a short look from time to time, and less and less often while nothing changes. On a phone that is too slow for it, the page is shown as it is while it moves, and the photos come back when it stands still.
+
 ### Clock and battery
 
 An app with a light page asks for black icons in the status bar, and Android 17 does not change that when it darkens the page. So `BarIcons` puts an empty window behind the status bar that makes them white. It cannot be seen or touched. Umbra allows itself to be shown over other apps for this, and Android may mention that in a silent notification.
@@ -82,8 +88,8 @@ An app with a light page asks for black icons in the status bar, and Android 17 
 ## Limits
 
 - With the dark layer, screenshots and recordings show the app in its own colours. The screen is drawn twice, which uses more battery while things move.
-- From Android 12 on, the system throws away touches on an app below a layer that it does not trust. Umbra declares its layer as trusted and checks that, but **this has not been tried on a phone yet**. If an app does not react to touches, set it to **Never** and please open an issue.
-- On Android 17 some shops, such as Amazon, blend their photos into the page, and the system then makes dark products hard to see.
+- From Android 12 on, the system throws away touches on an app below a layer that it does not trust. Umbra declares its layer as trusted and checks that. This works on Android 17, and has not been tried on 12 to 16. If an app does not react to touches, set it to **Never** and please open an issue.
+- Photos that the system hides are found by what they look like. One that is missed stays dark, and now and then something dark may be made light.
 - Windows that may not be copied, such as those of banks, are inverted as a whole.
 - Umbra uses interfaces that Android does not document. An update of the system can break it.
 
@@ -91,7 +97,7 @@ An app with a light page asks for black icons in the status bar, and Android 17 
 
 | Phone | Checked |
 | --- | --- |
-| Galaxy S24, Android 17, 120 Hz | Darkening by the system in 30 installed apps, start screens, status bar, notifications |
+| Galaxy S24, Android 17, 120 Hz | Darkening by the system in 30 installed apps, hidden photos and buttons in Amazon while scrolling, start screens, status bar, notifications |
 | Realme 5 Pro, Android 11, 60 Hz | Dark layer in Wallapop and AliExpress, rotation, light mode, tile, an app with its own dark mode |
 
 Android 7 to 10 and 12 to 16 have not been tested on a phone. Reports are welcome.
@@ -123,10 +129,9 @@ keyPassword=…
 | `Link.kt`, `DarkService.kt` | Connection to Shizuku, and the service with the shell's rights |
 | `LiveDark.kt`, `Layers.kt`, `Lens.kt` | The dark layer: when, where and how it is drawn |
 | `Tracker.kt`, `Motion.kt`, `Pixels.kt`, `ScreenReader.kt` | Finding and following photos |
+| `Mend.kt` | Finding the photos and buttons that the system made too dark |
 | `BarIcons.kt` | White icons in the status bar |
 | `stubs/` | Hidden Android interfaces, only needed to compile |
-
-For tests, the debug build can write the frames it draws to `/data/local/tmp/umbra_frames`, if that file exists. The released app cannot.
 
 ## License
 

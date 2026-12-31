@@ -79,12 +79,14 @@ class Layers(private val width: Int, private val height: Int) {
         transaction.setLayer(holder, TOP).setVisibility(holder, false).reparent(copy, holder).setVisibility(copy, true)
     }
 
-    fun show(result: Boolean, plain: Boolean = false) {
-        transaction.setVisibility(this.result, result)
+    fun show(result: Boolean, plain: Boolean = false, alpha: Float = 1f) {
+        transaction.setVisibility(this.result, result).setAlpha(this.result, alpha)
         if (plain || plainUsed) transaction.setVisibility(this.plain, plain)
         plainUsed = plainUsed || plain
         transaction.apply()
     }
+
+    fun fade(alpha: Float) = transaction.setAlpha(result, alpha).apply()
 
     fun close() {
         disconnect()
@@ -126,14 +128,28 @@ class Layers(private val width: Int, private val height: Int) {
             Class.forName("android.view.IWindowManager\$Stub").getMethod("asInterface", IBinder::class.java).invoke(null, binder)!!
         }
 
+        /** In pixels. */
+        fun statusBar() = android.content.res.Resources.getSystem().run { getIdentifier("status_bar_height", "dimen", "android").let { if (it == 0) 0 else getDimensionPixelSize(it) } }
+
+        /** Not when another app is next to it, as that one may have a dark mode of its own. */
+        fun hasWholeScreen(pkg: String) = runCatching {
+            val service = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
+            val task = Class.forName("android.app.IActivityTaskManager").getMethod("getFocusedRootTaskInfo").invoke(service) as android.app.TaskInfo
+            val config = android.content.res.Configuration::class.java.getField("windowConfiguration").get(android.app.TaskInfo::class.java.getMethod("getConfiguration").invoke(task))!!
+            task.topActivity?.packageName == pkg && config.javaClass.getMethod("getWindowingMode").invoke(config) == 1 // Full screen
+        }.onFailure { android.util.Log.w("Umbra", "task", it) }.getOrDefault(false)
+
         /** The size as it is turned now, and the density that the user has chosen. */
         data class Screen(val width: Int, val height: Int, val density: Float)
 
-        fun screen(): Screen {
+        private fun display(): Display {
             val displays = Class.forName("android.hardware.display.DisplayManagerGlobal").getMethod("getInstance").invoke(null)!!
-            val display = displays.javaClass.getMethod("getRealDisplay", Int::class.java).invoke(displays, Display.DEFAULT_DISPLAY) as Display
+            return displays.javaClass.getMethod("getRealDisplay", Int::class.java).invoke(displays, Display.DEFAULT_DISPLAY) as Display
+        }
+
+        fun screen(): Screen {
             val metrics = DisplayMetrics()
-            @Suppress("DEPRECATION") display.getRealMetrics(metrics)
+            @Suppress("DEPRECATION") display().getRealMetrics(metrics)
             return Screen(metrics.widthPixels, metrics.heightPixels, metrics.density)
         }
 
